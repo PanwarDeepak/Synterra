@@ -1,0 +1,9 @@
+# Local tooling / editor
+.claude/
+.DS_Store
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local

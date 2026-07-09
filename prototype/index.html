@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Synterra V1 — Clickable Prototype</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#1c2530; --muted:#66727f; --line:#e4e8ee;
+    --brand:#1f6feb; --brand-weak:#eaf1fe; --ok:#137a4b; --ok-weak:#e6f4ec;
+    --warn:#b4600a; --warn-weak:#fbeede; --bad:#b3261e; --bad-weak:#fce8e6;
+    --chip:#eef1f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--brand);cursor:pointer;text-decoration:none}
+  .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  /* Sidebar */
+  aside{background:#0f1826;color:#c9d4e2;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+  aside .logo{font-weight:700;color:#fff;font-size:18px;padding:6px 8px 2px}
+  aside .tag{color:#8794a6;font-size:11px;padding:0 8px 14px;letter-spacing:.03em}
+  aside .sec{color:#6f7d90;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:14px 8px 4px}
+  nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#c9d4e2;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+  nav button:hover{background:#182437;color:#fff}
+  nav button.active{background:var(--brand);color:#fff}
+  nav button .n{display:inline-block;width:20px;color:#6f7d90}
+  nav button.active .n{color:#cfe0ff}
+  /* Main */
+  main{padding:26px 30px;max-width:1080px}
+  .crumbs{color:var(--muted);font-size:12px;margin-bottom:6px}
+  h1{font-size:22px;margin:0 0 2px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tr.click{cursor:pointer}
+  tr.click:hover td{background:var(--brand-weak)}
+  .chip{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+  .badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600}
+  .b-ok{background:var(--ok-weak);color:var(--ok)} .b-warn{background:var(--warn-weak);color:var(--warn)}
+  .b-bad{background:var(--bad-weak);color:var(--bad)} .b-info{background:var(--brand-weak);color:var(--brand)}
+  .b-muted{background:var(--chip);color:var(--muted)}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:13px;cursor:pointer;font-weight:600}
+  .btn:hover{filter:brightness(1.05)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0}
+  input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+  label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
+  .memrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .memrow:last-child{border-bottom:0}
+  .memrow .lbl{color:var(--muted)}
+  .big{font-size:26px;font-weight:700}
+  .pill-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;color:var(--muted);font-size:12px}
+  .pill-flow .st{background:var(--chip);border-radius:6px;padding:3px 8px}
+  .pill-flow .st.on{background:var(--brand);color:#fff}
+  .note{background:var(--brand-weak);border:1px solid #cfe0ff;border-radius:10px;padding:10px 14px;color:#234;font-size:13px}
+  .wow{background:linear-gradient(90deg,#eaf1fe,#f6fbf8);border:1px solid #cfe0ff}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .col{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:80px}
+  .col h3{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+  .dcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px;cursor:pointer}
+  .dcard:hover{border-color:var(--brand)}
+  .muted{color:var(--muted)}
+  .right{text-align:right}
+  .searchbox{width:100%;padding:11px 14px;font-size:15px}
+  .hl{background:#fff3b0}
+  footer{color:var(--muted);font-size:11px;margin-top:24px}
+  .stats{display:flex;gap:26px;flex-wrap:wrap}
+  .stat{min-width:80px}
+  .statn{font-size:28px;font-weight:700;line-height:1}
+  .statl{color:var(--muted);font-size:12px;margin-top:3px}
+  .entry{cursor:pointer;transition:transform .08s ease, box-shadow .12s ease}
+  .entry:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(31,111,235,.14)}
+  .crumbs a{cursor:pointer;color:var(--brand)}
+  #toast{position:fixed;right:20px;bottom:20px;background:#0f1826;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:60}
+  #toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo" style="cursor:pointer" onclick="nav('home')">Synterra</div>
+    <div class="tag">V1 prototype · trader OS</div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ------------------------------------------------------------------ *
+ * Synterra V1 clickable prototype — seed data + render.              *
+ * Pure vanilla JS, no dependencies. State is in-memory only.         *
+ * ------------------------------------------------------------------ */
+
+const money = n => "₹" + n;               // ₹
+const pct = n => (Math.round(n*10)/10) + "%";
+const marginKg = d => d.sellPrice - d.buyPrice - (d.costs||0);
+const marginPct = d => d.sellPrice ? (marginKg(d)/d.sellPrice)*100 : 0;
+
+const db = {
+  products: [{
+    name:"Tomato flakes", uom:"kg", packaging:"25kg bags",
+    specFields:[
+      {name:"Moisture", unit:"%", type:"number"},
+      {name:"Grade", unit:"", type:"text"},
+      {name:"Packaging", unit:"", type:"text"},
+      {name:"Shelf life", unit:"months", type:"number"}
+    ]
+  }],
+  counterparties:[
+    {id:"delta", name:"Delta Foods", role:"buyer", status:"active", geo:"Pune, IN",
+     commodities:["Tomato flakes"], reliability:"Pays on time", payment:"Net 15 — reliable",
+     lastInteraction:"2026-06-28", discovery:"Existing customer",
+     contacts:[{name:"R. Sharma", role:"Procurement", phone:"+91 90000 11111"}]},
+    {id:"supA", name:"Supplier A", role:"supplier", status:"active", geo:"Nashik, IN",
+     commodities:["Tomato flakes"], typicalMoisture:7.5, capacity:"up to 15 t/mo",
+     reliability:"Reliable on spec & time", payment:"30% advance", lastBuyPrice:92,
+     lastInteraction:"2026-06-20", discovery:"Trade show 2025",
+     contacts:[{name:"A. Patil", role:"Sales", phone:"+91 90000 22222"}]},
+    {id:"supB", name:"Supplier B", role:"supplier", status:"active", geo:"Nashik, IN",
+     commodities:["Tomato flakes"], typicalMoisture:7.8, capacity:"up to 20 t/mo",
+     reliability:"Cheapest — but slow to ship", payment:"On delivery", lastBuyPrice:88,
+     lastInteraction:"2026-06-25", discovery:"Referral from A. Patil",
+     contacts:[{name:"S. Kale", role:"Owner", phone:"+91 90000 33333"}]},
+    {id:"supC", name:"Supplier C", role:"supplier", status:"prospect", geo:"Indore, IN",
+     commodities:["Tomato flakes"], typicalMoisture:9.0, capacity:"unknown",
+     reliability:"No history yet", payment:"Unknown", lastBuyPrice:null,
+     lastInteraction:"2026-07-02", discovery:"WhatsApp flakes group",
+     contacts:[{name:"M. Verma", role:"—", phone:"+91 90000 44444"}]}
+  ],
+  // past deals
+  deals:[
+    {id:"D-1041", buyer:"delta", supplier:"supA", product:"Tomato flakes", moisture:7.6, qty:10,
+     buyPrice:92, sellPrice:101, costs:2, status:"closed won", supplierPaid:true, buyerPaid:true},
+    {id:"D-1039", buyer:"delta", supplier:"supB", product:"Tomato flakes", moisture:7.9, qty:8,
+     buyPrice:88, sellPrice:99, costs:2, status:"closed won", supplierPaid:true, buyerPaid:true},
+    {id:"D-1044", buyer:"delta", supplier:"supA", product:"Tomato flakes", moisture:7.5, qty:10,
+     buyPrice:96, sellPrice:104, costs:3, status:"closed lost", lostReason:"price too high"}
+  ],
+  requirements:[{id:"R-2001", buyer:"delta", product:"Tomato flakes",
+     spec:{Moisture:"< 8", Packaging:"25kg bags"}, qty:10, targetPrice:100, status:"offer received"}],
+  offers:[
+    {id:"O-1", requirement:"R-2001", supplier:"supA", spec:{Moisture:7.5}, price:94, availability:"1 week"},
+    {id:"O-2", requirement:"R-2001", supplier:"supB", spec:{Moisture:7.8}, price:90, availability:"2–3 weeks"}
+  ],
+  // the deal currently being quoted (single-line, supplier B chosen)
+  quote:{id:"D-2002", buyer:"delta", supplier:"supB", product:"Tomato flakes", moisture:7.8, qty:10,
+     buyPrice:90, costs:3, sellPrice:99, status:"draft quote"},
+  // supply-side records (mirror of requirements) — a supplier has goods, find buyers
+  availabilities:[{id:"A-3001", supplier:"supB", product:"Tomato flakes", spec:{Moisture:7.8}, qty:10, askPrice:90, status:"captured"}]
+};
+
+const cp = id => db.counterparties.find(c=>c.id===id);
+const curReq = () => db.requirements.find(r=>r.id===state.reqId) || db.requirements[0];
+const curAvail = () => db.availabilities.find(a=>a.id===state.availId) || db.availabilities[0];
+const lastSellTo = (buyer,product) => { const w=wonDeals(buyer,product); return w.length ? w[w.length-1].sellPrice : null; };
+const wonDeals  = (buyer,product) => db.deals.filter(d=>d.status==="closed won"  && d.buyer===buyer && d.product===product);
+const lostDeals = (buyer,product) => db.deals.filter(d=>d.status==="closed lost" && d.buyer===buyer && d.product===product);
+const avgMarginOf = list => list.length ? list.reduce((s,d)=>s+marginPct(d),0)/list.length : null;
+const minMarginOf = list => list.length ? Math.min(...list.map(marginPct)) : null;
+const ceilingOf   = list => list.length ? Math.min(...list.map(d=>d.sellPrice)) : null;
+const specSummary = spec => Object.entries(spec||{}).map(([k,v])=>`${k}: ${v}`).join(" · ") || "—";
+// Generic spec match: moisture-aware when the product has a Moisture spec, else "deals in commodity".
+function specMatch(r, c){
+  const mo = r.spec ? r.spec["Moisture"] : null;
+  if(mo!=null && c.typicalMoisture!=null){
+    const thr = parseFloat(String(mo).replace(/[^0-9.]/g,""));
+    if(!isNaN(thr)) return c.typicalMoisture < thr ? {label:"matches",cls:"b-ok"} : {label:"nearby",cls:"b-warn"};
+  }
+  return {label:"deals in commodity", cls:"b-info"};
+}
+function specInputs(prodName){
+  const p=db.products.find(x=>x.name===prodName)||db.products[0];
+  return p.specFields.map(f=>`<div><label>${f.name}${f.unit?` (${f.unit})`:''}</label><input data-field="${f.name}" placeholder="${f.type}${f.name==='Moisture'?' e.g. < 8':''}"></div>`).join("") || `<div class="muted">No spec fields for this product.</div>`;
+}
+
+/* ---------------- navigation ---------------- */
+const NAV = [
+  {items:[["home","Home"]]},
+  {label:"Records", items:[["counterparties","Counterparties"],["product","Products & specs"]]},
+  {label:"Start a trade", items:[["requirement","Buyer requirement"],["availability","Supplier availability"]]},
+  {label:"Work the deal", items:[["match","Match suppliers"],["offers","Offers"],["memory","Memory panel"],["quote","Quote / guardrail"]]},
+  {label:"Track", items:[["pipeline","Pipeline"],["search","Search"]]}
+];
+// map sub-screens to the nav item they should highlight
+const NAV_PARENT = {addcp:"counterparties", profile:"counterparties", addproduct:"product",
+  addreq:"requirement", addavail:"availability", findbuyers:"availability", deal:"pipeline"};
+const state = { view:"home", cpId:null, reqId:"R-2001", availId:"A-3001", sell:db.quote.sellPrice, q:"" };
+
+function nav(v){ state.view=v; render(); window.scrollTo(0,0); }
+
+function renderNav(){
+  const active=state.view, parent=NAV_PARENT[active];
+  const n=document.getElementById("nav");
+  n.innerHTML = NAV.map(g=>
+    (g.label?`<div class="sec">${g.label}</div>`:"")+
+    g.items.map(([v,label])=>`<button class="${(v===active||v===parent)?'active':''}" onclick="nav('${v}')">${label}</button>`).join("")
+  ).join("");
+}
+
+let __toastT;
+function toast(msg){ const t=document.getElementById("toast"); if(!t)return; t.textContent=msg; t.classList.add("show"); clearTimeout(__toastT); __toastT=setTimeout(()=>t.classList.remove("show"),1800); }
+
+function viewHome(){
+  const open=db.requirements.filter(r=>r.status!=="deal created").length
+           + db.availabilities.filter(a=>a.status!=="deal created").length;
+  return head("Start a trade","Two ways in — pick where this trade begins.")+`
+    <div class="grid2">
+      <div class="card wow entry" onclick="nav('addreq')">
+        <span class="badge b-info">DEMAND</span>
+        <h2 style="margin:8px 0 4px">A buyer needs something</h2>
+        <p class="muted" style="margin:0 0 12px">Capture the requirement, then find matching suppliers from your records.</p>
+        <span class="btn">New buyer requirement &rarr;</span>
+      </div>
+      <div class="card wow entry" onclick="nav('addavail')">
+        <span class="badge b-ok">SUPPLY</span>
+        <h2 style="margin:8px 0 4px">A supplier has stock</h2>
+        <p class="muted" style="margin:0 0 12px">Capture what's available, then find buyers who'll take it.</p>
+        <span class="btn">New supplier availability &rarr;</span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:8px">Jump to
+      <a onclick="nav('counterparties')">Counterparties</a> ·
+      <a onclick="nav('product')">Products</a> ·
+      <a onclick="nav('pipeline')">Pipeline</a> ·
+      <a onclick="nav('search')">Search</a>
+      <span style="opacity:.7">&nbsp;— ${db.counterparties.length} counterparties · ${db.products.length} products · ${open} open · ${db.deals.length} past deals</span>
+    </p>
+    <p class="muted">Tip: press <b>/</b> to search anything you've recorded.</p>`;
+}
+
+/* ---------------- views ---------------- */
+function roleBadge(c){
+  const map={active:"b-ok",prospect:"b-info",dormant:"b-muted"};
+  return `<span class="badge ${map[c.status]||'b-muted'}">${c.status}</span>`;
+}
+
+function viewCounterparties(){
+  const rows = db.counterparties.map(c=>`
+    <tr class="click" onclick="openProfile('${c.id}')">
+      <td><b>${c.name}</b></td>
+      <td>${c.role}</td>
+      <td>${roleBadge(c)}</td>
+      <td>${c.commodities.map(x=>`<span class="chip">${x}</span>`).join("")}</td>
+      <td>${c.geo}</td>
+      <td>${c.lastInteraction}</td>
+      <td>${c.reliability}</td>
+    </tr>`).join("");
+  return head("Counterparties & prospects","Who I trade with — and who I might.")+`
+   <div style="margin-bottom:14px"><button class="btn" onclick="nav('addcp')">+ Add counterparty / prospect</button></div>
+   <div class="card">
+     <table>
+      <tr><th>Name</th><th>Role</th><th>Status</th><th>Commodities</th><th>Geography</th><th>Last interaction</th><th>Reliability</th></tr>
+      ${rows}
+     </table>
+   </div>
+   <p class="muted">Click a row to open the counterparty profile (screen 2).</p>`;
+}
+
+function openProfile(id){ state.cpId=id; state.view="profile"; render(); window.scrollTo(0,0); }
+
+function viewProfile(){
+  const c=cp(state.cpId); if(!c) return viewCounterparties();
+  const deals = db.deals.filter(d=>d.supplier===c.id || d.buyer===c.id);
+  const dealRows = deals.length? deals.map(d=>`
+      <tr><td>${d.id}</td><td>${statusBadge(d.status)}</td>
+      <td>${cp(d.buyer).name} ← ${cp(d.supplier).name}</td>
+      <td class="right">${money(d.buyPrice)} → ${money(d.sellPrice)}</td>
+      <td class="right">${d.status==='closed lost'? '<span class="badge b-bad">'+d.lostReason+'</span>' : pct(marginPct(d))}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">No deals yet.</td></tr>`;
+  return head(c.name, `${c.role} · ${c.geo}`)+`
+    <div class="grid2">
+      <div class="card"><h2>Identity</h2>
+        <dl class="kv">
+          <dt>Role</dt><dd>${c.role} ${roleBadge(c)}</dd>
+          <dt>Discovery source</dt><dd>${c.discovery||'—'}</dd>
+          <dt>Geography</dt><dd>${c.geo}</dd>
+          <dt>Reliability</dt><dd>${c.reliability}</dd>
+          <dt>Payment behaviour</dt><dd>${c.payment||'—'}</dd>
+          <dt>Last interaction</dt><dd>${c.lastInteraction}</dd>
+        </dl>
+      </div>
+      <div class="card"><h2>Capability tags</h2>
+        ${c.commodities.map(x=>`<span class="chip">${x}</span>`).join("")}
+        ${c.typicalMoisture!=null?`<div class="muted" style="margin-top:8px">Typical moisture ~${c.typicalMoisture}% · ${c.capacity||''}</div>`:''}
+        ${c.lastBuyPrice!=null?`<div class="muted">Last buy price ${money(c.lastBuyPrice)}/kg</div>`:''}
+        <div style="margin-top:10px"><input id="tag-input" placeholder="add commodity tag" style="max-width:200px;display:inline-block;width:auto">
+          <button class="btn sm" onclick="addTag('${c.id}')">Add tag</button></div>
+        <h2 style="margin-top:16px">Contacts</h2>
+        ${c.contacts.map(ct=>`<div>${ct.name} — <span class="muted">${ct.role}, ${ct.phone}</span></div>`).join("")}
+      </div>
+    </div>
+    <div class="card"><h2>Deal history (memory)</h2>
+      <table><tr><th>Deal</th><th>Status</th><th>Parties</th><th class="right">Buy → Sell</th><th class="right">Margin / reason</th></tr>${dealRows}</table>
+    </div>
+    <div class="card"><h2>Interaction notes</h2>
+      ${(c.interactionNotes||[]).map(n=>`<div class="memrow"><span>${n.text}</span><span class="muted">${n.date}</span></div>`).join("")||'<div class="muted">No notes yet.</div>'}
+      <div style="margin-top:10px"><input id="note-input" placeholder="add a note (e.g. 'wants 25kg, haggles on price')">
+        <div style="margin-top:8px"><button class="btn sm" onclick="addNote('${c.id}')">Add note</button></div></div>
+    </div>`;
+}
+
+function addTag(id){ const el=document.getElementById('tag-input'); const v=(el.value||'').trim(); if(!v)return; cp(id).commodities.push(v); toast("Tag added ✓"); render(); }
+function addNote(id){ const el=document.getElementById('note-input'); const v=(el.value||'').trim(); if(!v)return; const c=cp(id); (c.interactionNotes=c.interactionNotes||[]).push({text:v,date:"2026-07-09"}); toast("Note added ✓"); render(); }
+
+function viewAddCounterparty(){
+  return head("Add counterparty / prospect","Record someone you found outside Synterra. Prospects become active automatically on their first deal.")+`
+   <div class="card"><h2>New counterparty</h2>
+     <div class="grid2">
+       <div><label>Name *</label><input id="c-name" placeholder="e.g. Supplier D"></div>
+       <div><label>Type</label><select id="c-type"><option>organization</option><option>individual</option></select></div>
+       <div><label>Role</label><select id="c-role"><option value="supplier">supplier</option><option value="buyer">buyer</option><option value="both">both</option></select></div>
+       <div><label>Lead status</label><select id="c-status"><option value="prospect">prospect</option><option value="active">active</option></select></div>
+       <div><label>Discovery source</label><input id="c-disc" placeholder="e.g. WhatsApp flakes group"></div>
+       <div><label>Geography</label><input id="c-geo" placeholder="e.g. Nashik, IN"></div>
+       <div><label>Commodity (capability tag)</label><select id="c-comm">${db.products.map(p=>`<option>${p.name}</option>`).join("")}</select></div>
+       <div><label>Last interaction</label><input id="c-last" type="date" value="2026-07-09"></div>
+       <div><label>Typical moisture % <span class="muted">(suppliers)</span></label><input id="c-moist" type="number" placeholder="e.g. 7.6"></div>
+       <div><label>Last buy price ₹/kg <span class="muted">(suppliers)</span></label><input id="c-buy" type="number" placeholder="e.g. 91"></div>
+       <div><label>Reliability notes</label><input id="c-rel" placeholder="e.g. reliable on spec"></div>
+       <div><label>Payment behaviour</label><input id="c-pay" placeholder="e.g. net 15"></div>
+     </div>
+     <h2 style="margin-top:16px">Primary contact (optional)</h2>
+     <div class="grid2">
+       <div><label>Name</label><input id="c-cname"></div>
+       <div><label>Role</label><input id="c-crole"></div>
+       <div><label>Phone / WhatsApp</label><input id="c-cphone"></div>
+     </div>
+     <div style="margin-top:14px">
+       <button class="btn" onclick="addCounterparty()">Save counterparty</button>
+       <button class="btn ghost" onclick="nav('counterparties')">Cancel</button>
+     </div>
+   </div>
+   <p class="muted">A <b>supplier</b> that deals in the requirement's commodity appears immediately in the Match view. Prospects convert to active on their first deal — no re-entry.</p>`;
+}
+function addCounterparty(){
+  const g=id=>document.getElementById(id);
+  const name=(g("c-name").value||"").trim();
+  if(!name){ alert("Name is required."); return; }
+  const role=g("c-role").value;
+  const cname=(g("c-cname").value||"").trim();
+  const id="cp-"+(db.counterparties.length+1);
+  const c={
+    id, name, role,
+    status:g("c-status").value,
+    geo:g("c-geo").value||"—",
+    commodities:[(g("c-comm").value||"").trim()].filter(Boolean),
+    reliability:g("c-rel").value||"No history yet",
+    payment:g("c-pay").value||"—",
+    lastInteraction:g("c-last").value||"—",
+    discovery:g("c-disc").value||"—",
+    contacts: cname? [{name:cname, role:g("c-crole").value||"—", phone:g("c-cphone").value||"—"}] : []
+  };
+  if(role!=="buyer"){
+    if(g("c-moist").value!=="") c.typicalMoisture=+g("c-moist").value;
+    if(g("c-buy").value!=="") c.lastBuyPrice=+g("c-buy").value;
+  }
+  db.counterparties.push(c);
+  toast("Counterparty added ✓");
+  openProfile(id);
+}
+
+function viewProduct(){
+  const cards = db.products.map(p=>{
+    const fields = p.specFields.map(f=>`<tr><td><b>${f.name}</b></td><td>${f.unit||'—'}</td><td>${f.type}</td></tr>`).join("");
+    return `<div class="card"><h2>${p.name}</h2>
+      <dl class="kv"><dt>Unit of measure</dt><dd>${p.uom}</dd><dt>Default packaging</dt><dd>${p.packaging||'—'}</dd></dl>
+      <table style="margin-top:8px"><tr><th>Spec field</th><th>Unit</th><th>Type</th></tr>${fields}</table>
+    </div>`;
+  }).join("");
+  return head("Product & spec templates","Define each commodity's reusable spec fields once — then reuse, never re-type.")+`
+    <div style="margin-bottom:14px"><button class="btn" onclick="nav('addproduct')">+ Add product / spec template</button></div>
+    ${cards}
+    <p class="muted">Spec fields power the Requirement, Offers, and the Match View. No PLM, no versioning.</p>`;
+}
+
+function viewAddProduct(){
+  return head("Add product & spec template","Name the commodity and its reusable spec fields.")+`
+   <div class="card"><h2>New product</h2>
+     <div class="grid2">
+       <div><label>Name *</label><input id="p-name" placeholder="e.g. Biomass briquettes"></div>
+       <div><label>Unit of measure</label><input id="p-uom" value="kg"></div>
+       <div><label>Default packaging</label><input id="p-pack" placeholder="e.g. loose / 25kg bags"></div>
+     </div>
+     <label>Spec fields — one per line: <span class="muted">Name | unit | type (text or number)</span></label>
+     <textarea id="p-fields" rows="6" placeholder="Material | | text&#10;Calorific value | kcal/kg | number&#10;Moisture | % | number&#10;Size | mm | number&#10;Quantity | t | number"></textarea>
+     <div style="margin-top:14px">
+       <button class="btn" onclick="addProduct()">Save product</button>
+       <button class="btn ghost" onclick="nav('product')">Cancel</button>
+     </div>
+   </div>
+   <p class="muted">Once saved, the commodity is selectable when adding a counterparty's capability.</p>`;
+}
+function addProduct(){
+  const g=id=>document.getElementById(id);
+  const name=(g("p-name").value||"").trim();
+  if(!name){ alert("Name is required."); return; }
+  const fields=(g("p-fields").value||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const parts=l.split("|").map(s=>s.trim());
+    return {name:parts[0]||"Field", unit:parts[1]||"", type:(parts[2]||"text").toLowerCase()};
+  });
+  db.products.push({name, uom:g("p-uom").value||"kg", packaging:g("p-pack").value||"—", specFields:fields});
+  toast("Product added ✓");
+  nav("product");
+}
+
+function viewRequirement(){
+  const rows = db.requirements.map(r=>{
+    const b=cp(r.buyer);
+    const sel = r.id===state.reqId ? ' style="background:var(--brand-weak)"' : '';
+    return `<tr class="click"${sel} onclick="selectReq('${r.id}')">
+      <td><b>${r.id}</b></td><td>${b.name}</td><td>${r.product}</td>
+      <td class="muted">${specSummary(r.spec)} · ${r.qty} t</td><td>${statusBadge(r.status)}</td></tr>`;
+  }).join("");
+  const r=curReq(), b=cp(r.buyer);
+  return head("Buyer requirements","What do buyers need? — the demand side. (A supplier Offer is the supply side.)")+`
+    <div style="margin-bottom:14px"><button class="btn" onclick="nav('addreq')">+ Add buyer requirement</button></div>
+    <div class="card"><table>
+      <tr><th>ID</th><th>Buyer</th><th>Commodity</th><th>Spec</th><th>Status</th></tr>${rows}
+    </table></div>
+    <div class="card"><h2>Selected: ${r.id} · ${b.name}</h2>
+      <dl class="kv">
+        <dt>Buyer</dt><dd>${b.name}</dd>
+        <dt>Commodity</dt><dd>${r.product}</dd>
+        ${Object.entries(r.spec||{}).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}
+        <dt>Quantity</dt><dd>${r.qty} t</dd>
+        <dt>Target price</dt><dd>${money(r.targetPrice)}/kg</dd>
+      </dl>
+      ${flow("requirement", r.status)}
+      <div style="margin-top:14px">
+        <button class="btn" onclick="nav('match')">Match suppliers &rarr;</button>
+        ${r.status!=="deal created"&&r.status!=="abandoned"?`<button class="btn ghost" onclick="abandonReq()">Abandon</button>`:''}
+      </div>
+    </div>
+    <p class="muted">Requirement (demand) is separate from a supplier Offer (supply). Requirement.status owns the sourcing lifecycle.</p>`;
+}
+function selectReq(id){ state.reqId=id; state.view="requirement"; render(); window.scrollTo(0,0); }
+function abandonReq(){ curReq().status="abandoned"; toast("Requirement abandoned"); render(); }
+
+function viewAddRequirement(){
+  const buyers=db.counterparties.filter(c=>c.role==="buyer"||c.role==="both");
+  const p0=db.products[0];
+  return head("Add buyer requirement","Capture what a buyer needs (demand side). Spec fields come from the product template.")+`
+   <div class="card"><h2>New requirement</h2>
+     <div class="grid2">
+       <div><label>Buyer *</label><select id="r-buyer">${buyers.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")||'<option value="">— add a buyer first —</option>'}</select></div>
+       <div><label>Commodity *</label><select id="r-prod" onchange="renderReqSpec()">${db.products.map(p=>`<option>${p.name}</option>`).join("")}</select></div>
+     </div>
+     <label id="req-spec-label" style="margin-top:10px">Spec (from ${p0.name} template)</label>
+     <div class="grid2" id="req-spec">${specInputs(p0.name)}</div>
+     <div class="grid2">
+       <div><label>Quantity (t)</label><input id="r-qty" type="number" value="10"></div>
+       <div><label>Target price ₹/kg</label><input id="r-price" type="number" value="100"></div>
+     </div>
+     <div style="margin-top:14px">
+       <button class="btn" onclick="addRequirement()">Save requirement</button>
+       <button class="btn ghost" onclick="nav('requirement')">Cancel</button>
+     </div>
+   </div>
+   <p class="muted">Saving selects this requirement and opens the Match view.</p>`;
+}
+function renderReqSpec(){
+  const prod=document.getElementById("r-prod").value;
+  document.getElementById("req-spec").innerHTML=specInputs(prod);
+  document.getElementById("req-spec-label").textContent="Spec (from "+prod+" template)";
+}
+function addRequirement(){
+  const g=id=>document.getElementById(id);
+  const buyer=g("r-buyer").value;
+  if(!buyer){ alert("Pick a buyer (add one on the Counterparty screen first)."); return; }
+  const spec={}; document.querySelectorAll('#req-spec [data-field]').forEach(el=>{ if(el.value!=="") spec[el.dataset.field]=el.value; });
+  const id="R-"+(2001+db.requirements.length);
+  db.requirements.push({ id, buyer, product:g("r-prod").value, spec,
+    qty:+g("r-qty").value||0, targetPrice:+g("r-price").value||0, status:"captured" });
+  toast("Requirement added ✓");
+  state.reqId=id; nav("match");
+}
+
+/* ---------- supply-side mirror: availability → find buyers ---------- */
+function viewAvailability(){
+  const rows = db.availabilities.map(a=>{
+    const s=cp(a.supplier);
+    const sel = a.id===state.availId ? ' style="background:var(--brand-weak)"' : '';
+    return `<tr class="click"${sel} onclick="selectAvail('${a.id}')">
+      <td><b>${a.id}</b></td><td>${s.name}</td><td>${a.product}</td>
+      <td class="muted">${specSummary(a.spec)} · ${a.qty} t · ask ${money(a.askPrice)}</td><td>${statusBadge(a.status)}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="muted">No availabilities yet.</td></tr>`;
+  const a=curAvail(), s=a?cp(a.supplier):null;
+  return head("Supplier availability","What has a supplier got to sell? — the supply side. Traders often start here.")+`
+    <div style="margin-bottom:14px"><button class="btn" onclick="nav('addavail')">+ Add supplier availability</button></div>
+    <div class="card"><table>
+      <tr><th>ID</th><th>Supplier</th><th>Commodity</th><th>Spec / ask</th><th>Status</th></tr>${rows}
+    </table></div>
+    ${a?`<div class="card"><h2>Selected: ${a.id} · ${s.name}</h2>
+      <dl class="kv">
+        <dt>Supplier</dt><dd>${s.name}</dd>
+        <dt>Commodity</dt><dd>${a.product}</dd>
+        ${Object.entries(a.spec||{}).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}
+        <dt>Quantity</dt><dd>${a.qty} t</dd>
+        <dt>Ask price</dt><dd>${money(a.askPrice)}/kg</dd>
+      </dl>
+      ${flow("availability", a.status)}
+      <div style="margin-top:14px">
+        <button class="btn" onclick="nav('findbuyers')">Find buyers &rarr;</button>
+        ${a.status!=="deal created"&&a.status!=="abandoned"?`<button class="btn ghost" onclick="abandonAvail()">Abandon</button>`:''}
+      </div>
+    </div>`:''}
+    <p class="muted">Mirror of a buyer Requirement: same matching engine, opposite direction (supply &rarr; find buyers).</p>`;
+}
+function selectAvail(id){ state.availId=id; state.view="availability"; render(); window.scrollTo(0,0); }
+function abandonAvail(){ curAvail().status="abandoned"; toast("Availability abandoned"); render(); }
+
+function viewAddAvailability(){
+  const suppliers=db.counterparties.filter(c=>c.role==="supplier"||c.role==="both");
+  const p0=db.products[0];
+  return head("Add supplier availability","Capture what a supplier has to sell (supply side). Spec fields come from the product template.")+`
+   <div class="card"><h2>New availability</h2>
+     <div class="grid2">
+       <div><label>Supplier *</label><select id="a-sup">${suppliers.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")||'<option value="">— add a supplier first —</option>'}</select></div>
+       <div><label>Commodity *</label><select id="a-prod" onchange="renderAvailSpec()">${db.products.map(p=>`<option>${p.name}</option>`).join("")}</select></div>
+     </div>
+     <label id="avail-spec-label" style="margin-top:10px">Spec (from ${p0.name} template)</label>
+     <div class="grid2" id="avail-spec">${specInputs(p0.name)}</div>
+     <div class="grid2">
+       <div><label>Quantity (t)</label><input id="a-qty" type="number" value="10"></div>
+       <div><label>Ask price ₹/kg</label><input id="a-price" type="number" value="90"></div>
+     </div>
+     <div style="margin-top:14px">
+       <button class="btn" onclick="addAvailability()">Save availability</button>
+       <button class="btn ghost" onclick="nav('availability')">Cancel</button>
+     </div>
+   </div>
+   <p class="muted">Saving selects it and opens Find buyers.</p>`;
+}
+function renderAvailSpec(){
+  const prod=document.getElementById("a-prod").value;
+  document.getElementById("avail-spec").innerHTML=specInputs(prod);
+  document.getElementById("avail-spec-label").textContent="Spec (from "+prod+" template)";
+}
+function addAvailability(){
+  const g=id=>document.getElementById(id);
+  const sup=g("a-sup").value;
+  if(!sup){ alert("Pick a supplier (add one on the Counterparty screen first)."); return; }
+  const spec={}; document.querySelectorAll('#avail-spec [data-field]').forEach(el=>{ if(el.value!=="") spec[el.dataset.field]=el.value; });
+  const id="A-"+(3001+db.availabilities.length);
+  db.availabilities.push({ id, supplier:sup, product:g("a-prod").value, spec,
+    qty:+g("a-qty").value||0, askPrice:+g("a-price").value||0, status:"finding buyers" });
+  toast("Availability added ✓");
+  state.availId=id; nav("findbuyers");
+}
+
+function viewFindBuyers(){
+  const a=curAvail(); if(!a) return viewAvailability();
+  if(a.status==="captured") a.status="finding buyers";   // entering find-buyers begins sourcing (supply side)
+  const s=cp(a.supplier);
+  const buyers=db.counterparties.filter(c=>c.role==="buyer"||c.role==="both");
+  const ranked=buyers.map(c=>{
+    const won=wonDeals(c.id,a.product);
+    const lastSell=won.length? won[won.length-1].sellPrice : null;
+    const pastMargin=avgMarginOf(won);
+    return {c, lastSell, pastMargin, bought:won.length>0};
+  }).sort((x,y)=> (x.bought!==y.bought ? (x.bought?-1:1) : (y.pastMargin||0)-(x.pastMargin||0)));
+  const rows=ranked.map(({c,lastSell,pastMargin})=>{
+    const matched = a.matchedBuyer===c.id;
+    return `<tr${matched?' style="background:var(--brand-weak)"':''}>
+      <td><b>${c.name}</b> ${roleBadge(c)}${matched?' <span class="badge b-info">matched</span>':''}<div class="muted">${c.geo}</div></td>
+      <td class="right">${lastSell!=null?money(lastSell)+'/kg':'<span class="muted">no history</span>'}</td>
+      <td>${pastMargin!=null?pct(pastMargin):'<span class="muted">—</span>'}</td>
+      <td>${c.reliability||'—'}${c.payment?' · '+c.payment:''}</td>
+      <td>
+        <button class="btn sm ghost" onclick="openProfile('${c.id}')">Profile</button>
+        <button class="btn sm ghost" onclick="matchBuyer('${c.id}')">Match</button>
+        <button class="btn sm" onclick="startDealFromAvail('${c.id}')">Start deal</button>
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" class="muted">No buyers on record — add one on the Counterparty screen.</td></tr>`;
+  return head("Find buyers (internal)","Given this supplier availability, which buyers might take it? (internal recall only — not a marketplace)")+`
+    <div class="card wow">
+      <h2>${a.product} · ${specSummary(a.spec)} · ${a.qty} t · ask ${money(a.askPrice)}/kg &nbsp; <span class="muted">from ${s.name}</span></h2>
+      ${flow("availability", a.status)}
+      <table style="margin-top:10px">
+        <tr><th>Buyer</th><th class="right">Last sell price</th><th>Past margin</th><th>Preferences / payment</th><th></th></tr>
+        ${rows}
+      </table>
+    </div>
+    <p class="muted"><b>Match</b> marks a buyer (status &rarr; buyer matched); <b>Start deal</b> creates the deal. Same memory loop, reversed.</p>`;
+}
+function matchBuyer(id){ const a=curAvail(); a.matchedBuyer=id; a.status="buyer matched"; toast("Buyer matched ✓"); render(); }
+function startDealFromAvail(buyerId){
+  const a=curAvail();
+  db.quote={ id:"DA-"+a.id, buyer:buyerId, supplier:a.supplier, product:a.product, spec:a.spec||{}, qty:a.qty,
+    buyPrice:a.askPrice, costs:3, sellPrice:(lastSellTo(buyerId,a.product)||a.askPrice+10), status:"draft quote" };
+  state.sell=db.quote.sellPrice;
+  a.status="deal created";
+  state.view="memory"; render(); window.scrollTo(0,0);
+}
+
+function matchFor(){
+  const r=curReq();
+  return db.counterparties.filter(c=>(c.role==="supplier"||c.role==="both") && c.commodities.includes(r.product)).map(c=>{
+    const mi = specMatch(r,c);
+    const past = db.deals.filter(d=>d.supplier===c.id && d.buyer===r.buyer && d.status==="closed won");
+    const pastMargin = past.length? avg(past.map(marginPct)) : null;
+    const offer = db.offers.find(o=>o.supplier===c.id && o.requirement===r.id);   // offer must belong to THIS requirement
+    return {c, mi, pastMargin, offer};
+  }).sort((x,y)=>{
+    const rank = m => m.label==="matches"?0 : (m.label==="nearby"?1:2);
+    if(rank(x.mi)!==rank(y.mi)) return rank(x.mi)-rank(y.mi);   // matches → nearby → deals-in-commodity
+    const px = x.offer ? x.offer.price : Infinity;
+    const py = y.offer ? y.offer.price : Infinity;
+    if(px!==py) return px - py;                                  // lower offer price first
+    return (x.c.lastBuyPrice!=null?0:1) - (y.c.lastBuyPrice!=null?0:1);
+  });
+}
+const avg = a => a.reduce((s,x)=>s+x,0)/a.length;
+
+function viewMatch(){
+  const r=curReq(), b=cp(r.buyer);
+  if(r.status==="captured") r.status="sourcing";   // entering the match view begins sourcing
+  const rows = matchFor().map(({c,mi,pastMargin,offer})=>`
+    <tr>
+      <td><b>${c.name}</b> ${roleBadge(c)}<div class="muted">${c.geo}</div></td>
+      <td><span class="badge ${mi.cls}">${mi.label}</span>
+          <div class="muted">${c.typicalMoisture!=null?'moisture ~'+c.typicalMoisture+'%':''}</div></td>
+      <td class="right">${c.lastBuyPrice!=null?money(c.lastBuyPrice)+'/kg':'<span class="muted">no history</span>'}
+          ${offer?`<div class="muted">offer ${money(offer.price)}</div>`:''}</td>
+      <td>${pastMargin!=null?pct(pastMargin):'<span class="muted">—</span>'}</td>
+      <td>${c.reliability}</td>
+      <td>
+        <button class="btn sm ghost" onclick="openProfile('${c.id}')">Profile</button>
+        <button class="btn sm" onclick="startDeal('${c.id}')">Start deal</button>
+      </td>
+    </tr>`).join("");
+  const lost = lostDeals(r.buyer, r.product);
+  return head("Internal match view","Given this buyer requirement, who can supply it? (internal recall only — not a marketplace)")+`
+    <div class="card wow">
+      <h2>${r.product} · ${specSummary(r.spec)} · ${r.qty} t &nbsp; <span class="muted">for ${b.name}</span></h2>
+      <table>
+        <tr><th>Supplier</th><th>Spec match</th><th class="right">Last buy price</th><th>Past margin</th><th>Reliability</th><th></th></tr>
+        ${rows}
+      </table>
+      ${lost.length?`<div class="note" style="margin-top:14px">&#9888; Lost-deal memory for similar specs:
+        ${lost.map(d=>`sold at ${money(d.sellPrice)} &rarr; <b>${d.lostReason}</b>`).join("; ")}. Keep the quote below that.</div>`:''}
+    </div>
+    <p class="muted">This is the "wow": one requirement in &rarr; suppliers, prices, reliability, margins, and lost-deal ceiling out — instantly.</p>`;
+}
+
+function startDeal(supId){
+  const r=curReq(), s=cp(supId);
+  const o=db.offers.find(x=>x.supplier===supId && x.requirement===r.id);   // only this requirement's offer
+  const buyPrice = o? o.price : (s.lastBuyPrice!=null ? s.lastBuyPrice : 0); // else fall back to last known buy price, not an unrelated offer
+  db.quote = { id:"DQ-"+r.id, buyer:r.buyer, supplier:supId, product:r.product,
+    spec:r.spec||{}, qty:r.qty,
+    buyPrice, costs:3, sellPrice:(r.targetPrice||buyPrice+8), status:"draft quote" };
+  state.sell = db.quote.sellPrice;
+  r.status="deal created";
+  state.view="memory"; render(); window.scrollTo(0,0);
+}
+
+function viewOffers(){
+  const r=curReq();
+  const list=db.offers.filter(o=>o.requirement===r.id);
+  const rows = list.length ? list.map(o=>`
+    <tr><td>${o.id}</td><td>${cp(o.supplier).name}</td><td>${specSummary(o.spec)}</td>
+    <td class="right">${money(o.price)}/kg</td><td>${o.availability}</td>
+    <td><button class="btn sm" onclick="startDeal('${o.supplier}')">Use in deal</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">No offers yet for ${r.id}.</td></tr>`;
+  const suppliers=db.counterparties.filter(c=>c.role==="supplier"||c.role==="both");
+  return head("Supplier offers","Offers sourced against "+r.id+" — the supply side.")+`
+    <div class="card"><table>
+      <tr><th>Offer</th><th>Supplier</th><th>Spec</th><th class="right">Price</th><th>Availability</th><th></th></tr>
+      ${rows}
+    </table></div>
+    <div class="card"><h2>Record a new offer (${r.product})</h2>
+      <div class="grid2">
+        <div><label>Supplier</label><select id="of-sup">${suppliers.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
+        <div><label>Price (₹/kg)</label><input id="of-price" type="number" value="93"></div>
+      </div>
+      <label style="margin-top:10px">Offered spec (from ${r.product} template)</label>
+      <div class="grid2" id="offer-spec">${specInputs(r.product)}</div>
+      <div class="grid2"><div><label>Availability</label><input id="of-avail" value="1–2 weeks"></div></div>
+      <div style="margin-top:12px"><button class="btn" onclick="addOffer()">Save offer</button></div>
+    </div>`;
+}
+function addOffer(){
+  const sup=document.getElementById("of-sup").value;
+  if(!sup){ alert("Add a supplier first."); return; }
+  const price=+document.getElementById("of-price").value;
+  const avail=document.getElementById("of-avail").value;
+  const spec={}; document.querySelectorAll('#offer-spec [data-field]').forEach(el=>{ if(el.value!=="") spec[el.dataset.field]=el.value; });
+  db.offers.push({id:"O-"+(db.offers.length+1), requirement:curReq().id, supplier:sup, spec, price, availability:avail});
+  curReq().status="offer received";   // adding an offer advances the requirement
+  toast("Offer recorded ✓");
+  render();
+}
+
+function viewMemory(){
+  const q=db.quote, b=cp(q.buyer), s=cp(q.supplier);
+  const won=wonDeals(q.buyer,q.product);
+  const lost=lostDeals(q.buyer,q.product);
+  const avgM=avgMarginOf(won);
+  const lastSells = won.length ? won.map(d=>`${money(d.sellPrice)} (${d.id})`).join(", ") : "no past sales";
+  const similarSuppliers = db.counterparties.filter(c=>c.role!=="buyer" && c.commodities.includes(q.product)).map(c=>c.name).join(", ") || "none on record";
+  const buyersBought = Array.from(new Set(db.deals.filter(d=>d.product===q.product).map(d=>cp(d.buyer).name))).join(", ") || b.name;
+  const mrow=(l,v)=>`<div class="memrow"><span class="lbl">${l}</span><span>${v}</span></div>`;
+  return head("Deal creation — memory panel","Everything I already know that should shape this deal. (recall, not AI)")+`
+    <div class="card"><h2>New deal ${q.id}: ${b.name} &larr; ${s.name} · ${q.product}</h2>
+      <div class="muted">Single-line deal (locked V1): one product/spec, one supplier, one buyer.</div></div>
+    <div class="card wow"><h2>&#128173; Memory panel</h2>
+      ${mrow("Last buy price ("+s.name+")", (s.lastBuyPrice!=null?money(s.lastBuyPrice)+"/kg":"no history")+" &nbsp; · latest offer "+money(q.buyPrice))}
+      ${mrow("Last sell price to "+b.name, lastSells)}
+      ${mrow("Past margins ("+b.name+" · "+q.product+")", won.length ? won.map(d=>pct(marginPct(d))).join(", ")+" &nbsp; (avg "+pct(avgM)+")" : "no history")}
+      ${mrow("Suppliers with this commodity", similarSuppliers)}
+      ${mrow("Buyers who bought this commodity", buyersBought)}
+      ${mrow("Reliability / payment ("+s.name+")", s.reliability+" · "+s.payment)}
+      ${mrow("Lost-deal reasons", lost.length ? lost.map(d=>money(d.sellPrice)+" — "+d.lostReason).join("; ") : "none")}
+      <div style="margin-top:14px"><button class="btn" onclick="nav('quote')">Go to quote &amp; guardrail &rarr;</button></div>
+    </div>`;
+}
+
+function viewQuote(){
+  const q=db.quote, b=cp(q.buyer), s=cp(q.supplier);
+  const sell = state.sell;
+  const m = sell - q.buyPrice - q.costs;
+  const mp = sell? (m/sell)*100 : 0;
+  const won = wonDeals(q.buyer,q.product);
+  const avgM = avgMarginOf(won);
+  const floor = minMarginOf(won);
+  const ceil = ceilingOf(lostDeals(q.buyer,q.product));
+  let verdict, cls;
+  if(m<=0){ verdict=`Non-positive margin — this trade would not make money.`; cls="b-bad"; }
+  else if(ceil!=null && sell>=ceil){ verdict=`At or above ${money(ceil)} you lost ${b.name} before (price too high). Lower it.`; cls="b-bad"; }
+  else if(floor!=null && mp<floor){ verdict=`Below your lowest accepted margin (${pct(floor)}) for ${b.name} / ${q.product}. Raise the sell price.`; cls="b-warn"; }
+  else if(floor==null){ verdict=`Positive margin. No past deals for ${b.name} / ${q.product} yet to compare against.`; cls="b-ok"; }
+  else { verdict=`Healthy — at/above your ${pct(floor)} floor for ${b.name} (avg ${pct(avgM)})`+(ceil!=null?` and below the ${money(ceil)} that lost last time.`:`.`); cls="b-ok"; }
+  return head("Quote — margin guardrail","Is this quote worth sending?")+`
+    <div class="grid2">
+      <div class="card"><h2>${q.id} · ${b.name} &larr; ${s.name}</h2>
+        <dl class="kv"><dt>Buy price</dt><dd>${money(q.buyPrice)}/kg</dd>
+          <dt>Estimated costs</dt><dd>${money(q.costs)}/kg</dd>
+          <dt>Quantity</dt><dd>${q.qty} t</dd></dl>
+        <label>Sell price to buyer (₹/kg)</label>
+        <input type="range" min="92" max="108" step="1" value="${sell}" oninput="state.sell=+this.value;render()">
+        <input type="number" value="${sell}" oninput="state.sell=+this.value;render()" style="margin-top:8px;max-width:140px">
+      </div>
+      <div class="card ${cls==='b-bad'?'':''}"><h2>Expected margin</h2>
+        <div class="big">${money(m)}/kg &nbsp; <span class="badge ${cls}">${pct(mp)}</span></div>
+        <div class="memrow"><span class="lbl">Past margins (${b.name}/${q.product})</span><span>${avgM!=null?`avg ${pct(avgM)} · floor ${pct(floor)}`:'no past deals'}</span></div>
+        <div class="memrow"><span class="lbl">Lost-deal ceiling</span><span>${ceil!=null?money(ceil)+" — price too high":'none on record'}</span></div>
+        <div class="note" style="margin-top:12px;border-color:${cls==='b-bad'?'#f5c6c2':cls==='b-warn'?'#f0d9b4':'#bfe3cf'};background:${cls==='b-bad'?'var(--bad-weak)':cls==='b-warn'?'var(--warn-weak)':'var(--ok-weak)'}">
+          <span class="badge ${cls}">${cls==='b-bad'?'BLOCK':cls==='b-warn'?'CHECK':'OK'}</span> &nbsp;${verdict}</div>
+        <div style="margin-top:12px"><button class="btn" onclick="sendQuote()">Send quote &rarr; pipeline</button></div>
+      </div>
+    </div>
+    <p class="muted">Try sell = 99 (weak), 100 (sweet spot), 104 (lost before). The guardrail reacts live.</p>`;
+}
+function sendQuote(){ db.quote.sellPrice=state.sell; db.quote.status="quoted to buyer"; toast("Quote sent ✓"); nav("pipeline"); }
+
+function statusBadge(st){
+  const map={"closed won":"b-ok","closed lost":"b-bad","quoted to buyer":"b-info","draft quote":"b-muted",
+    "negotiating":"b-warn","agreed":"b-ok","captured":"b-muted","sourcing":"b-info","offer received":"b-info",
+    "deal created":"b-ok","finding buyers":"b-info","buyer matched":"b-info","abandoned":"b-muted"};
+  return `<span class="badge ${map[st]||'b-muted'}">${st}</span>`;
+}
+function flow(kind, cur){
+  const stages = kind==="requirement"
+    ? ["captured","sourcing","offer received","deal created"]
+    : kind==="availability"
+    ? ["captured","finding buyers","buyer matched","deal created"]
+    : ["draft quote","quoted to buyer","negotiating","agreed","closed won"];
+  return `<div class="pill-flow">${stages.map(s=>`<span class="st ${s===cur?'on':''}">${s}</span>`).join('<span>&rarr;</span>')}</div>`;
+}
+
+function viewPipeline(){
+  const reqCols=["captured","sourcing","offer received","deal created"];
+  const dealCols=["draft quote","quoted to buyer","negotiating","agreed","closed won / lost"];
+  const dealCard=d=>`<div class="dcard" onclick="openDeal('${d.id}')"><b>${cp(d.buyer).name} &larr; ${cp(d.supplier).name}</b>
+     <div class="muted">${d.product} · ${statusBadge(d.status)}</div>
+     <div class="right">${d.status.startsWith('closed lost')?'<span class="badge b-bad">'+d.lostReason+'</span>':'margin '+pct(marginPct(d))}</div></div>`;
+  const q=db.quote;
+  const col=(title, cards)=>`<div class="col"><h3>${title}</h3>${cards||'<div class="muted" style="font-size:11px">—</div>'}</div>`;
+  const reqBoard = reqCols.map(c=>{
+    const cards = db.requirements.filter(rq=>rq.status===c)
+      .map(rq=>`<div class="dcard" onclick="selectReq('${rq.id}')"><b>${cp(rq.buyer).name}</b><div class="muted">${rq.product} · ${rq.id}</div></div>`).join("");
+    return col(c, cards);
+  }).join("");
+  const availCols=["captured","finding buyers","buyer matched","deal created"];
+  const availBoard = availCols.map(c=>{
+    const cards = db.availabilities.filter(av=>av.status===c)
+      .map(av=>`<div class="dcard" onclick="selectAvail('${av.id}')"><b>${cp(av.supplier).name}</b><div class="muted">${av.product} · ${av.id}</div></div>`).join("");
+    return col(c, cards);
+  }).join("");
+  const dealBoard = dealCols.map(c=>{
+    let cards="";
+    if(c===q.status) cards+=dealCard({...q, sellPrice:q.sellPrice||state.sell});
+    db.deals.forEach(d=>{ if(c==="closed won / lost" && d.status.startsWith("closed")) cards+=dealCard(d); });
+    return col(c, cards);
+  }).join("");
+  return head("Requirement & Deal Pipeline","Demand (requirements) and supply (availabilities) flow into deals — one board. Not a metrics dashboard.")+`
+    <div class="card"><h2>Buyer requirements (demand)</h2><div class="cols">${reqBoard}</div></div>
+    <div class="card"><h2>Supplier availabilities (supply)</h2><div class="cols">${availBoard}</div></div>
+    <div class="card"><h2>Deal stages</h2><div class="cols" style="grid-template-columns:repeat(5,1fr)">${dealBoard}</div></div>
+    <p class="muted">Click a card to open its detail.</p>`;
+}
+function openDeal(id){ state.dealId=id; state.view="deal"; render(); window.scrollTo(0,0); }
+
+function viewDeal(){
+  let d = db.deals.find(x=>x.id===state.dealId);
+  if(!d && db.quote.id===state.dealId) d = {...db.quote, sellPrice:db.quote.sellPrice||state.sell};
+  if(!d) return viewPipeline();
+  const b=cp(d.buyer), s=cp(d.supplier);
+  return head("Deal "+d.id, `${b.name} &larr; ${s.name} · ${d.product}`)+`
+    <div class="grid2">
+      <div class="card"><h2>Economics</h2>
+        <dl class="kv">
+          <dt>Buy price</dt><dd>${money(d.buyPrice)}/kg</dd>
+          <dt>Sell price</dt><dd>${money(d.sellPrice)}/kg</dd>
+          <dt>Costs</dt><dd>${money(d.costs||0)}/kg</dd>
+          <dt>Quantity</dt><dd>${d.qty} t</dd>
+          <dt>Expected margin</dt><dd><b>${money(marginKg(d))}/kg</b> (${pct(marginPct(d))})</dd>
+          ${d.lostReason?`<dt>Lost reason</dt><dd><span class="badge b-bad">${d.lostReason}</span></dd>`:''}
+        </dl>
+      </div>
+      <div class="card"><h2>Status & payment</h2>
+        ${flow("deal", d.status.startsWith("closed")?"closed won":d.status)}
+        <dl class="kv" style="margin-top:10px">
+          <dt>Status</dt><dd>${statusBadge(d.status)}</dd>
+          <dt>Supplier paid</dt><dd>${d.supplierPaid?'Yes':'No'}</dd>
+          <dt>Buyer paid</dt><dd>${d.buyerPaid?'Yes':'No'}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card"><h2>Notes (negotiation history)</h2>
+      <div class="muted">Lightweight notes attach here — no task system.</div>
+    </div>`;
+}
+
+function viewSearch(){
+  const q=(state.q||"").toLowerCase();
+  const hits=[];
+  if(q){
+    db.counterparties.forEach(c=>{ const notes=(c.interactionNotes||[]).map(n=>n.text).join(" ");
+      if((c.name+" "+c.role+" "+c.geo+" "+c.commodities.join(" ")+" "+c.status+" "+(c.reliability||"")+" "+notes).toLowerCase().includes(q))
+      hits.push(["Counterparty", c.name, c.role+" · "+c.geo+" · "+c.status, ()=>openProfile(c.id)]); });
+    db.products.forEach(p=>{
+      const hay=(p.name+" "+p.specFields.map(f=>f.name).join(" ")).toLowerCase();
+      if(hay.includes(q)) hits.push(["Product", p.name, "spec: "+p.specFields.map(f=>f.name).join(", "), ()=>nav("product")]);
+    });
+    db.deals.forEach(d=>{ if((d.id+" "+d.product+" "+d.status+" "+(d.lostReason||"")).toLowerCase().includes(q))
+      hits.push(["Deal", d.id, cp(d.buyer).name+" ← "+cp(d.supplier).name+" · "+d.status, ()=>openDeal(d.id)]); });
+    db.requirements.forEach(r=>{ if((r.id+" "+r.product+" "+cp(r.buyer).name+" "+r.status).toLowerCase().includes(q))
+      hits.push(["Requirement", r.id, cp(r.buyer).name+" · "+r.product+" · "+r.status, ()=>selectReq(r.id)]); });
+    db.availabilities.forEach(a=>{ if((a.id+" "+a.product+" "+cp(a.supplier).name+" "+a.status).toLowerCase().includes(q))
+      hits.push(["Availability", a.id, cp(a.supplier).name+" · "+a.product+" · "+a.status, ()=>selectAvail(a.id)]); });
+  }
+  const rows = hits.length? hits.map((h,i)=>`<tr class="click" onclick="__hit(${i})"><td><span class="badge b-muted">${h[0]}</span></td><td><b>${h[1]}</b></td><td>${h[2]}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">${q?'No matches.':'Type to search counterparties, commodity, spec, role, status, deals, notes…'}</td></tr>`;
+  window.__hits=hits;
+  return head("Recall search","Find anything I've recorded, fast.")+`
+    <div class="card">
+      <input class="searchbox" placeholder="e.g. tomato, Supplier B, prospect, lost, Delta" value="${state.q||''}"
+        oninput="state.q=this.value;render();__focusSearch()">
+      <table style="margin-top:12px">${rows}</table>
+    </div>`;
+}
+function __hit(i){ (window.__hits[i][3])(); }
+function __focusSearch(){ const el=document.querySelector('.searchbox'); if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);} }
+
+function head(title, sub){
+  return `<div class="crumbs"><a onclick="nav('home')">Home</a> &nbsp;›&nbsp; ${title}</div><h1>${title}</h1><p class="sub">${sub||''}</p>`;
+}
+
+/* ---------------- router ---------------- */
+function render(){
+  renderNav();
+  const v=state.view;
+  const map={home:viewHome, counterparties:viewCounterparties, addcp:viewAddCounterparty, profile:viewProfile,
+    product:viewProduct, addproduct:viewAddProduct,
+    requirement:viewRequirement, addreq:viewAddRequirement,
+    availability:viewAvailability, addavail:viewAddAvailability, findbuyers:viewFindBuyers,
+    match:viewMatch, offers:viewOffers, memory:viewMemory,
+    quote:viewQuote, pipeline:viewPipeline, deal:viewDeal, search:viewSearch};
+  document.getElementById("main").innerHTML =
+    (map[v]||viewCounterparties)() +
+    `<footer>Prototype · in-memory only · seed: Delta Foods, Suppliers A/B/C, Tomato flakes.
+     No dashboard / marketplace / AI / reminders / accounting.</footer>`;
+}
+document.addEventListener("keydown",e=>{
+  const tag=(e.target&&e.target.tagName||"").toLowerCase();
+  if(e.key==="/" && tag!=="input" && tag!=="textarea" && tag!=="select"){ e.preventDefault(); nav("search"); setTimeout(__focusSearch,0); }
+});
+render();
+</script>
+</body>
+</html>
